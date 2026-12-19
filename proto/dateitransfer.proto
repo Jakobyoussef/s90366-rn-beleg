@@ -1,0 +1,88 @@
+// Eigenes Dateitransfer-Protokoll auf Basis von Protocol Buffers (proto3).
+// Aufbauend auf dem Beleg-Protokoll, aber erweiterbar: neue Felder koennen
+// ergaenzt werden, ohne alte Implementierungen zu brechen (Vorwaerts- und
+// Rueckwaertskompatibilitaet ueber Feldnummern). Die Byte-Reihenfolge ist
+// durch das Protobuf-Wire-Format (Varint / Little-Endian fixed32/64)
+// festgelegt und muss nicht mehr selbst behandelt werden.
+//
+// Kompilieren:  protoc --java_out=java dateitransfer.proto
+syntax = "proto3";
+
+package dateitransfer;
+
+option java_package = "de.htw.rn.dateitransfer.proto";
+option java_outer_classname = "DateitransferProto";
+option java_multiple_files = false;
+
+// Verwendetes ARQ-Verfahren, wird im Startpaket ausgehandelt.
+enum ArqMode {
+  ARQ_MODE_UNSPECIFIED = 0;
+  STOP_AND_WAIT = 1;
+  GO_BACK_N = 2;
+  SELECTIVE_REPEAT = 3;
+}
+
+// Verfahren fuer die Pruefsumme der Gesamtdatei.
+enum ChecksumType {
+  CHECKSUM_UNSPECIFIED = 0;
+  CRC32C = 1;
+  CRC32_IEEE = 2;
+  SHA256 = 3;
+}
+
+// Startpaket (Client -> Server)
+message Start {
+  uint64 file_length = 1;           // Dateilaenge in Byte (max. 1 TB)
+  string file_name = 2;             // UTF-8, erlaubte Zeichen [a-zA-ZäöüßÄÖÜ0-9_-.]
+  ArqMode mode = 3;                 // gewuenschtes Verfahren
+  uint32 max_window = 4;            // maximale Fenstergroesse des Clients (1-100)
+  uint32 max_payload = 5;           // maximale Nutzdaten je Paket (z.B. 1400)
+  ChecksumType checksum_type = 6;   // Verfahren fuer die Dateipruefsumme
+  uint32 protocol_version = 7;      // fuer spaetere Erweiterungen
+}
+
+// Datenpaket (Client -> Server)
+message Data {
+  bytes payload = 1;                // max. max_payload Byte
+}
+
+// Letztes Paket (Client -> Server): Pruefsumme der Gesamtdatei
+message Finish {
+  fixed32 crc32 = 1;
+  bytes digest = 2;                 // fuer andere ChecksumTypes (z.B. SHA-256)
+}
+
+// Bestaetigung (Server -> Client)
+message Ack {
+  uint32 ack_nr = 1;                // kumulative Bestaetigung (nicht auf 8 Bit begrenzt)
+  uint32 window = 2;                // Flusskontrolle: max. unbestaetigte Pakete
+  optional fixed32 file_crc32 = 3;  // nur im letzten ACK
+  repeated uint32 sack = 4;         // optional: selektiv empfangene Pakete (fuer SR)
+}
+
+// Fehlermeldung (Server -> Client), z.B. Datei zu gross, Name ungueltig
+message Error {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    FILE_TOO_LARGE = 1;
+    INVALID_NAME = 2;
+    BUSY = 3;
+    CHECKSUM_MISMATCH = 4;
+  }
+  Code code = 1;
+  string text = 2;
+}
+
+// Huelle fuer jedes UDP-Datagramm. Die Sessionnummer ist 32 Bit statt 16 Bit
+// breit, die Sequenznummer 32 Bit statt 8 Bit (kein Ueberlauf bei 256).
+message Packet {
+  uint32 session_id = 1;
+  uint32 seq_nr = 2;
+  oneof body {
+    Start start = 10;
+    Data data = 11;
+    Finish finish = 12;
+    Ack ack = 13;
+    Error error = 14;
+  }
+}

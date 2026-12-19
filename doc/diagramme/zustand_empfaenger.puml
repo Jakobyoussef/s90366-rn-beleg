@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam state {
+  BackgroundColor #F4F8FF
+  BorderColor #335
+}
+state "Wait for Start" as S
+S : ungültiges Paket (keine Kennung "Start",\n  CRC falsch, Paketnr != 0) / ignorieren
+S : Paket der zuletzt beendeten Session /\n  letztes ACK (mit CRC) wiederholen (Nachlauf)
+state "Wait for Data(n)" as D
+D : Paket n (Daten) / ACK n senden, Daten schreiben,\n  n = (n+1) mod 256
+D : Paket != n (Duplikat, Lücke, wiederholter Start) /\n  letztes kumulatives ACK wiederholen
+D : fremde Session / ignorieren
+[*] --> S
+S --> D : gültiges Start /\nSession übernehmen,\nACK 0 senden, Datei anlegen, n = 1
+D --> S : CRC-Paket (alle Bytes empfangen) /\nACK n mit Server-CRC,\nCRC vergleichen, ACK für Nachlauf merken
+D --> S : 30 s keine Daten /\nAbbruch, Teildatei löschen
+D --> S : gültiges Start neuer Session,\naktuelle Sitzung > 3 s inaktiv /\nalte Sitzung abbrechen
+@enduml

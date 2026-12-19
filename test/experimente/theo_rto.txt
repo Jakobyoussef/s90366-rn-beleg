@@ -1,0 +1,2 @@
+w1 dynamisch 45.37 KB/s, starr 1 s 5.45 KB/s
+w10 dynamisch 141.01 KB/s, starr 1 s 9.83 KB/s

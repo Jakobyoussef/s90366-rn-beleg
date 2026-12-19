@@ -1,0 +1,18 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam state {
+  BackgroundColor #F4F8FF
+  BorderColor #335
+}
+state "Senden\n(outstanding < N)" as F
+F : data_req(Daten) / Paket nextSeq senden,\n  Timer starten falls outstanding == 0,\n  nextSeq = (nextSeq+1) mod 256
+state "Warten auf ACK\n(Fenster voll oder letztes Paket)" as V
+V : ACK(k) ausserhalb [base, nextSeq) / ignorieren
+V : Timeout, Versuch <= 10 / alle Pakete\n  base .. nextSeq-1 erneut senden, RTO verdoppeln
+[*] --> F : ACK(0) auf Start /\nN = min(Fenster lokal, Server-Limit)
+F --> V : outstanding == N\noder lastTransmission
+V --> F : ACK(k) im Fenster /\nbase = k+1 (kumulativ), N aus ACK,\nTimer neu starten
+V --> [*] : lastTransmission und\nalles bestätigt / fertig
+V --> [*] : 11. Timeout / Abbruch
+@enduml

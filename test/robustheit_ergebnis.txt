@@ -1,0 +1,22 @@
+OK     Startpaket mit falscher CRC wird ignoriert
+OK     Startpaket ohne Kennung "Start" wird ignoriert
+OK     Startpaket mit Paketnr 1 wird ignoriert
+OK     Zu kurzes Paket (1 Byte) wird ignoriert
+OK     Gueltiges Startpaket wird mit ACK 0 bestaetigt -> session=4660 ack=0 fenster=100
+OK     Wiederholtes Startpaket -> erneut ACK 0 -> session=4660 ack=0 fenster=100
+OK     Datenpaket mit fremder Session wird ignoriert
+OK     Falsche Sequenznummer 7 -> letztes ACK (0) wiederholt -> session=4660 ack=0 fenster=100
+OK     Datenpaket ohne Nutzdaten -> letztes ACK (0) wiederholt -> session=4660 ack=0 fenster=100
+OK     Datenpaket 1 -> ACK 1 -> session=4660 ack=1 fenster=100
+OK     Duplikat Datenpaket 1 -> ACK 1 (Datei nicht doppelt) -> session=4660 ack=1 fenster=100
+OK     CRC-Paket -> letztes ACK 2 mit Server-CRC (Big Endian) -> session=4660 ack=2 fenster=100 crc=0x2425b106
+OK     Wiederholtes CRC-Paket (letztes ACK verloren) -> letztes ACK erneut -> session=4660 ack=2 fenster=100 crc=0x2425b106
+OK     Gespeicherte Datei ist korrekt (5 Byte 0..4)
+OK     Leere Datei + Namenskonflikt -> test1.bin angelegt -> session=17185 ack=1 fenster=100 crc=0x00000000
+OK     Client ignoriert ACK fremder Session und falsche ACK-Nummer
+OK     Client wiederholt verlorenes Datenpaket und beendet korrekt
+OK     Client nutzt Server-Limit 1 (GBN-Fenster 5 -> effektiv 1)
+OK     Client meldet CRC OK
+OK     Ohne Server: Abbruch nach 10 Wiederholungen mit Fehlermeldung (Exit != 0) -> 30.1 s
+
+20/20 Tests bestanden

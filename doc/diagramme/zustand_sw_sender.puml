@@ -1,0 +1,16 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam state {
+  BackgroundColor #F4F8FF
+  BorderColor #335
+}
+state "Wait for HL-Data" as W
+state "Wait for ACK(n)" as A
+A : Timeout, Versuch <= 10 / Paket n erneut senden,\n  RTO verdoppeln (Backoff)
+A : ACK fremder Session oder ACK != n / ignorieren
+[*] --> W
+W --> A : data_req(Daten) /\nPaket n senden, Timer starten
+A --> W : ACK(n) / Timer stoppen,\nRTT messen (Karn), n = (n+1) mod 256
+A --> [*] : 11. Timeout /\nAbbruch mit Fehlermeldung
+@enduml

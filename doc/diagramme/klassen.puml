@@ -1,0 +1,134 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam class {
+  BackgroundColor #FAFAFA
+  BorderColor #555555
+}
+hide empty members
+
+interface ARQ <<interface>> {
+  + data_req(byte[], int, boolean) : boolean
+  + data_ind_req(int...) : byte[]
+  + closeConnection() : void
+  + getRetryCounterStat() : int
+  + getBackData() : int
+  + getRetransmissionCounter() : int
+  + getMTU() : int
+}
+abstract class ARQAbst {
+  # socket : Socket
+  # MTU : int
+  # retransmissionCounter : int
+  # retryCounterStat : int
+  # backData : int
+  # sessionID : int
+  # seqNr : int
+  - rxState : RxState
+  - expectedNr : int
+  - lastAck : byte[]
+  - finishedAck : byte[]
+  + data_ind_req(int...) : byte[]
+  ~ sendAck(int) : void
+  ~ generateAckPacket(int, int[]) : byte[]
+  ~ checkStart(DatagramPacket) : boolean
+  # generateDataPacket(byte[], int) : byte[]
+  # getSessionID(DatagramPacket) : int
+  # getPacketNr(DatagramPacket) : int
+  # getAckWindow(DatagramPacket) : int
+  # getAckData(DatagramPacket) : void
+  # extractData(DatagramPacket, int) : byte[]
+  # finishReceiver() : void
+}
+class SW {
+  - state : State
+  - currentPacket : byte[]
+  + data_req(byte[], int, boolean) : boolean
+  # waitForAck(int) : boolean
+  + closeConnection() : void
+}
+class GBN {
+  - localWindow : int
+  - window : int
+  - buffer : byte[256][]
+  - sendTime : long[256]
+  - base : int
+  - outstanding : int
+  + data_req(byte[], int, boolean) : boolean
+  - processAck() : boolean
+  - handleTimeout() : boolean
+  + closeConnection() : void
+}
+class TimeoutCalculation {
+  - startTime : long
+  - rto : int
+  - srtt : double
+  - rttvar : double
+  + setStartTime() : void
+  + checkRto(long) : boolean
+  + remaining() : int
+  + updateRto(long) : void
+  + backoff() : void
+  + resetBackoff() : void
+  - calculateRto(long) : void
+}
+class Socket {
+  - socket : DatagramSocket
+  - remote : SocketAddress
+  - timeout : int
+  + Socket(String, int)
+  + Socket(int, double, int)
+  + sendPacket(byte[]) : void
+  + sendPacket(byte[], SocketAddress) : void
+  + receivePacket() : DatagramPacket
+  + setTimeout(int) : void
+}
+class Channel {
+  - lossRate : double
+  - delayMs : int
+  ~ Channel(DatagramSocket, double, int)
+  + sendPacket(DatagramPacket) : void
+  + receivePacket(DatagramPacket) : DatagramPacket
+  + setChannelSimulator(double, int) : void
+  - simulateLoss() : boolean
+}
+interface FT <<interface>> {
+  + file_init() : boolean
+  + file_req() : boolean
+}
+class FileTransfer {
+  - myARQ : ARQ
+  - socket : Socket
+  + FileTransfer(Socket, String)
+  + FileTransfer(String, Socket, String, byte)
+  + file_init() : boolean
+  + file_req() : boolean
+  - generateStartPacket(String, long) : byte[]
+  - readStartPacket(byte[]) : boolean
+  - setFileOut() : CheckedOutputStream
+  - getDataFromArq(ARQ, CheckedOutputStream) : boolean
+  - printCRC(byte[]) : boolean
+  - printTime(boolean) : void
+  - startProgressThread() : Thread
+}
+class FileCopy {
+  + main(String[]) : void
+  - handleConnection(int) : void
+  - sendFile(String, int, String, byte) : void
+}
+
+ARQAbst ..|> ARQ
+SW --|> ARQAbst
+GBN --|> ARQAbst
+SW ..> TimeoutCalculation
+GBN ..> TimeoutCalculation
+ARQAbst "1" *--> "1 socket" Socket
+Socket "1" *--> "1 channel" Channel
+FileTransfer ..|> FT
+FileTransfer "1" *--> "1 myARQ" ARQ
+FileTransfer ..> SW : <<create>>
+FileTransfer ..> GBN : <<create>>
+FileCopy ..> FileTransfer : <<create>>
+FileCopy ..> Socket : <<create>>
+@enduml

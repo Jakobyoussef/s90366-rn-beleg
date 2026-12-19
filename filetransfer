@@ -1,0 +1,7 @@
+#!/bin/bash
+# Aufruf:  filetransfer client <host> <port> <datei> [fenstergroesse]
+#          filetransfer server <port>
+# Optionen fuer Tests per Umgebungsvariable, z.B.:
+#   FT_OPTS="-Dft.loss=0.1 -Dft.delay=10 -Dft.seed=1" ./filetransfer server 3333
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec java $FT_OPTS -cp "$DIR/bin" FileCopy "$@"

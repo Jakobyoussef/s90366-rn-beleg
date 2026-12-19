@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+participant "Client\nFileTransfer" as FT1
+participant "Client\nSW" as SW1
+participant "Server\nSW (ARQAbst)" as SW2
+participant "Server\nFileTransfer" as FT2
+FT2 -> SW2 : data_ind_req()
+FT1 -> SW1 : data_req(Start)
+SW1 -> SW2 : [sid, 0, "Start", Länge, Name, CRC]
+SW2 -> SW1 : ACK [sid, 0, Fenster]
+SW2 -> FT2 : Startdaten
+SW1 -> FT1 : true
+FT1 -> SW1 : data_req(Daten 1)
+SW1 -x SW2 : [sid, 1, Daten] (verloren)
+note over SW1 : Timeout (RTO)
+SW1 -> SW2 : [sid, 1, Daten]
+SW2 -> SW1 : ACK [sid, 1, Fenster]
+SW2 -> FT2 : Daten 1
+FT1 -> SW1 : data_req(CRC)
+FT2 -> SW2 : data_ind_req(CRC Server)
+SW1 -> SW2 : [sid, 2, CRC Client]
+SW2 -x SW1 : ACK [sid, 2, Fenster, CRC Server] (verloren)
+note over SW1 : Timeout
+SW1 -> SW2 : [sid, 2, CRC Client]
+note over SW2 : Nachlauf: letztes ACK wiederholen
+SW2 -> SW1 : ACK [sid, 2, Fenster, CRC Server]
+SW1 -> FT1 : true, getBackData() = CRC Server
+note over FT1 : CRC vergleichen,\nErfolg melden
+@enduml

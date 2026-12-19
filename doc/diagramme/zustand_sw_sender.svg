@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="432px" preserveAspectRatio="none" style="width:522px;height:432px;" version="1.1" viewBox="0 0 522 432" width="522px" zoomAndPan="magnify"><defs/><g><rect fill="#F4F8FF" height="50" rx="12.5" ry="12.5" style="stroke: #333355; stroke-width: 1.5;" width="129" x="108.5" y="89"/><line style="stroke: #333355; stroke-width: 1.5;" x1="108.5" x2="237.5" y1="115.2969" y2="115.2969"/><text fill="#000000" font-family="DejaVu Sans" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="109" x="118.5" y="106.9951">Wait for HL-Data</text><rect fill="#F4F8FF" height="78.2031" rx="12.5" ry="12.5" style="stroke: #333355; stroke-width: 1.5;" width="334" x="6" y="231"/><line style="stroke: #333355; stroke-width: 1.5;" x1="6" x2="340" y1="257.2969" y2="257.2969"/><text fill="#000000" font-family="DejaVu Sans" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="102" x="122" y="248.9951">Wait for ACK(n)</text><text fill="#000000" font-family="DejaVu Sans" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="314" x="11" y="273.4355">Timeout, Versuch &lt;= 10 / Paket n erneut senden,</text><text fill="#000000" font-family="DejaVu Sans" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="158" x="19" y="287.4043">RTO verdoppeln (Backoff)</text><text fill="#000000" font-family="DejaVu Sans" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="296" x="11" y="301.373">ACK fremder Session oder ACK != n / ignorieren</text><ellipse cx="173" cy="18" fill="#000000" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><ellipse cx="173" cy="411" fill="none" rx="10" ry="10" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="173.5" cy="411.5" fill="#000000" rx="6" ry="6" style="stroke: none; stroke-width: 1.0;"/><!--MD5=[7f3aa11ffc6ed08f1b4c395ab843215d]
+link *start to W--><path d="M173,28.01 C173,40.7 173,64.41 173,83.57 " fill="none" id="*start-&gt;W" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="173,88.84,177,79.84,173,83.84,169,79.84,173,88.84" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[934af7cfb7b2b7cef7c9406568d47bbf]
+link W to A--><path d="M108.39,128.99 C87.06,137.01 65.59,149.53 53,169 C38.31,191.71 53.28,211.9 77.03,228.09 " fill="none" id="W-&gt;A" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="81.24,230.86,75.9176,222.5731,77.0622,228.113,71.5224,229.2576,81.24,230.86" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="114" x="93.5" y="182.0669">data_req(Daten) /</text><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="193" x="54" y="197.1997">Paket n senden, Timer starten</text><!--MD5=[889f6e26b44a81d211b7cf54115f9907]
+link A to W--><path d="M230.33,230.95 C249.64,213.19 263.67,191.11 252,169 C246.44,158.46 237.79,149.58 228.22,142.27 " fill="none" id="A-&gt;W" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="224.06,139.23,228.9627,147.7719,228.0956,142.1819,233.6857,141.3148,224.06,139.23" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="152" x="307.5" y="182.0669">ACK(n) / Timer stoppen,</text><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="253" x="257" y="197.1997">RTT messen (Karn), n = (n+1) mod 256</text><!--MD5=[6b8dc95a046e31f2dba110a903aa35ee]
+link A to *end--><path d="M173,309.35 C173,338 173,375.54 173,395.71 " fill="none" id="A-&gt;*end" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="173,400.92,177,391.92,173,395.92,169,391.92,173,400.92" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="84" x="220.5" y="352.0669">11. Timeout /</text><text fill="#000000" font-family="DejaVu Sans" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="177" x="174" y="367.1997">Abbruch mit Fehlermeldung</text><!--MD5=[7295e43258a61bd1b2eb7df39b318c38]
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam state {
+  BackgroundColor #F4F8FF
+  BorderColor #335
+}
+state "Wait for HL-Data" as W
+state "Wait for ACK(n)" as A
+A : Timeout, Versuch <= 10 / Paket n erneut senden,\n  RTO verdoppeln (Backoff)
+A : ACK fremder Session oder ACK != n / ignorieren
+[*] - -> W
+W - -> A : data_req(Daten) /\nPaket n senden, Timer starten
+A - -> W : ACK(n) / Timer stoppen,\nRTT messen (Karn), n = (n+1) mod 256
+A - -> [*] : 11. Timeout /\nAbbruch mit Fehlermeldung
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
